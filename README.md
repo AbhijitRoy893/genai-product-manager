@@ -1,24 +1,179 @@
 # 🛒 GenAI Product Manager
 
-A product catalog management system with a **Groq-powered LLM assistant** that answers natural-language questions grounded in your live inventory. Built with a clean, layered Python architecture, SQLite persistence, and a Gradio UI.
+A product catalog management system with a **GenAI assistant** that answers natural-language questions grounded in your live inventory — built with a clean, layered Python architecture, SQLite persistence, and a Gradio UI.
 
-> Originally started as a simple in-memory CRUD script, rebuilt with production-style practices: validation, persistence, error handling, logging, and tests.
+[![Python](https://img.shields.io/badge/Python-3.9%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
+[![Gradio](https://img.shields.io/badge/UI-Gradio-orange)](https://gradio.app)
+[![Groq](https://img.shields.io/badge/LLM-Groq%20API-purple)](https://groq.com)
+[![Tests](https://img.shields.io/badge/tests-passing-brightgreen)](#-testing)
+[![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](#-license)
+
+> Started as a simple in-memory CRUD script and rebuilt with production-style practices: input validation, persistent storage, layered architecture, structured logging, and automated tests.
+
+---
+
+## 📑 Table of Contents
+
+- [Overview](#-overview)
+- [Features](#-features)
+- [Demo](#-demo)
+- [Architecture](#️-architecture)
+- [Tech Stack](#️-tech-stack)
+- [Getting Started](#-getting-started)
+- [Usage](#-usage)
+- [Testing](#-testing)
+- [Security](#-security)
+- [Project Structure](#-project-structure)
+- [Roadmap](#️-roadmap)
+- [License](#-license)
+
+---
+
+## 🔎 Overview
+
+**GenAI Product Manager** is a full CRUD product catalog application with an integrated LLM assistant. Instead of just storing and retrieving products, users can *ask questions in plain English* — "What's the cheapest laptop?", "Compare the Smart Watch and Power Bank" — and get answers grounded in the actual, live catalog data via the Groq API.
+
+The project is deliberately structured the way a small production service would be: a service layer isolated from the database and UI, validated inputs, typed models, and a test suite — rather than one flat script.
 
 ---
 
 ## ✨ Features
 
-- **Full CRUD** — add, view, search, update, and delete products
-- **GenAI Assistant** — ask questions like *"What's the cheapest laptop?"* or *"Compare the Smart TV and Monitor"* and get answers grounded in the actual catalog (via Groq's `llama-3.3-70b-versatile`)
-- **Persistent storage** — SQLite instead of an in-memory dict, so data survives restarts
-- **Input validation** — Pydantic models reject bad data with clear error messages instead of silent failures
-- **Secure by default** — API keys are loaded from environment variables, never hardcoded
-- **Tested** — unit test suite covering the service layer with `pytest`
-- **Logged** — structured logging for every mutating operation
+- 🗂️ **Full CRUD** — add, view, search, update, and delete products
+- 🤖 **GenAI Assistant** — LLM-powered Q&A grounded in the current catalog (lightweight retrieval-augmented prompting)
+- 💾 **Persistent storage** — SQLite instead of an in-memory dict; data survives restarts
+- ✅ **Input validation** — Pydantic models reject bad data with clear, specific error messages
+- 🔐 **Secure by default** — API keys loaded from environment variables, never hardcoded
+- 🧪 **Tested** — unit test suite covering the service layer, isolated per test
+- 📝 **Logged** — structured logging on every mutating operation
+
+---
+
+## 🖼️ Demo
+
+<!-- Add a screenshot or GIF of the app here, e.g.: -->
+<!-- ![App Screenshot](docs/screenshot.png) -->
+
+*(Add a screenshot of the running app here — catalog view and the "Ask AI" tab work well.)*
 
 ---
 
 ## 🏗️ Architecture
+
+```
+   UI (Gradio)
+        │
+        ▼
+  Service Layer   ──────►  AI Assistant (Groq API)
+   (business rules)         catalog-grounded prompting
+        │
+        ▼
+  SQLite Database
+```
+
+The service layer contains all business logic and has no knowledge of the UI or the specific database driver. This means:
+
+- It can be unit tested without a UI or network calls
+- The Gradio UI could be swapped for a REST API or CLI without touching business logic
+- The database could be swapped (e.g. for MySQL/PostgreSQL) by changing `database.py` alone
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| UI | [Gradio](https://gradio.app) |
+| GenAI | [Groq API](https://groq.com) (`llama-3.3-70b-versatile`) |
+| Validation | [Pydantic](https://docs.pydantic.dev) |
+| Persistence | SQLite (built into Python) |
+| Testing | pytest |
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Python 3.9+
+- A free [Groq API key](https://console.groq.com/keys)
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/AbhijitRoy893/genai-product-manager.git
+cd genai-product-manager
+```
+
+### 2. Create and activate a virtual environment
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure your API key
+
+```bash
+cp .env.example .env
+```
+
+Open `.env` and add your key:
+
+```
+GROQ_API_KEY=your_key_here
+```
+
+### 5. Run the app
+
+```bash
+python -m app.main
+```
+
+Gradio will print a local URL (e.g. `http://127.0.0.1:7860`) — open it in your browser.
+
+---
+
+## 🖥️ Usage
+
+1. Click **Load Sample Data** to seed the catalog with 20 sample electronics products.
+2. Use the **Add / Search / Update / Delete** tabs to manage products.
+3. Go to **Ask AI** and try questions like:
+   - *"What's the most expensive item in the catalog?"*
+   - *"Recommend a budget-friendly laptop alternative."*
+   - *"Compare the Smart Watch and Power Bank."*
+
+The assistant receives the current catalog as context on every request, so answers stay accurate as products are added or removed.
+
+---
+
+## 🧪 Testing
+
+Run the unit test suite:
+
+```bash
+pytest -v
+```
+
+Each test runs against an isolated, temporary SQLite database, so tests never touch real data or interfere with each other.
+
+---
+
+## 🔒 Security
+
+- API keys are **never** committed — `.env` is git-ignored; `.env.example` only holds placeholders
+- All user input is validated through Pydantic before touching the database
+- SQL queries use parameterized statements — no string-formatted SQL, no injection risk
+
+---
+
+## 📁 Project Structure
 
 ```
 genai-product-manager/
@@ -37,101 +192,23 @@ genai-product-manager/
 └── README.md
 ```
 
-The project follows a simple layered design:
-
-```
-UI (Gradio)  →  Service layer (business rules)  →  Database (SQLite)
-                          ↓
-                  AI Assistant (Groq API)
-```
-
-This separation means the service layer can be tested without any UI or network calls, and the UI could be swapped for a REST API (FastAPI) or CLI without touching business logic.
-
 ---
 
-## 🚀 Getting Started
+## 🗺️ Roadmap
 
-### 1. Clone and set up a virtual environment
-
-```bash
-git clone https://github.com/<your-username>/genai-product-manager.git
-cd genai-product-manager
-python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-### 2. Configure your API key
-
-```bash
-cp .env.example .env
-```
-
-Get a free API key from [console.groq.com](https://console.groq.com), then add it to `.env`:
-
-```
-GROQ_API_KEY=your_key_here
-```
-
-### 3. Run the app
-
-```bash
-python -m app.main
-```
-
-Gradio will print a local URL (e.g. `http://127.0.0.1:7860`) — open it in your browser.
-
-### 4. Run the tests
-
-```bash
-pytest -v
-```
-
----
-
-## 🖥️ Usage
-
-1. Click **Load Sample Data** to seed the catalog with 20 sample electronics products.
-2. Use the **Add / Search / Update / Delete** tabs to manage products.
-3. Go to the **Ask AI** tab and ask questions such as:
-   - "What's the most expensive item in the catalog?"
-   - "Recommend a budget-friendly laptop alternative."
-   - "Compare the Smart Watch and Power Bank."
-
-The assistant is given the current catalog as context on every request, so its answers stay accurate even as you add or remove products.
-
----
-
-## 🔒 Security Notes
-
-- API keys are **never** committed — `.env` is git-ignored, and `.env.example` only holds placeholders.
-- All user input is validated through Pydantic before touching the database.
-- SQL queries use parameterized statements (no string-formatted SQL), preventing SQL injection.
-
----
-
-## 🛠️ Tech Stack
-
-| Layer | Technology |
-|---|---|
-| UI | [Gradio](https://gradio.app) |
-| GenAI | [Groq API](https://groq.com) (`llama-3.3-70b-versatile`) |
-| Validation | [Pydantic](https://docs.pydantic.dev) |
-| Persistence | SQLite (built into Python) |
-| Testing | pytest |
-
----
-
-## 🗺️ Possible Future Improvements
-
-- Swap Gradio for a FastAPI backend + React frontend for a full-stack version
-- Add authentication for multi-user support
-- Add streaming responses for the AI assistant
-- Add pagination for large catalogs
-- Dockerize for one-command deployment
+- [ ] Swap Gradio for a FastAPI backend + React frontend
+- [ ] Add authentication for multi-user support
+- [ ] Stream AI responses token-by-token
+- [ ] Add pagination for large catalogs
+- [ ] Dockerize for one-command deployment
+- [ ] Optional MySQL/PostgreSQL backend
 
 ---
 
 ## 📄 License
 
-MIT — free to use, modify, and share.
+Distributed under the MIT License. Free to use, modify, and share.
+
+---
+
+<p align="center">Built with Python, Gradio, and the Groq API.</p>
