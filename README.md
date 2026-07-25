@@ -215,3 +215,7 @@ Distributed under the MIT License. Free to use, modify, and share.
 ---
 
 <p align="center">Built with Python, Gradio, and the Groq API.</p>
+
+## 👨🏻‍💻 Author
+
+**Abhijit Roy**
