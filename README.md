@@ -51,10 +51,13 @@ The project is deliberately structured the way a small production service would 
 
 ## 🖼️ Demo
 
-<!-- Add a screenshot or GIF of the app here, e.g.: -->
-<!-- ![App Screenshot](docs/screenshot.png) -->
+**Catalog view** — full CRUD product listing:
 
-*(Add a screenshot of the running app here — catalog view and the "Ask AI" tab work well.)*
+![Catalog View](docs/catalog-view.png)
+
+**GenAI Assistant** — answers grounded in the live catalog:
+
+![AI Assistant](docs/ai-assistant.png)
 
 ---
 
